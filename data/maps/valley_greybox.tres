@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MapDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/map_def.gd" id="1_mapdef"]
+
+[resource]
+script = ExtResource("1_mapdef")
+id = "valley_greybox"
+display_name = "Grey-box Valley"
+size_m = 2000.0
+cell_m = 10.0
+origin_easting = 41000.0
+origin_northing = 73000.0
+terrain_seed = 1
+west_ridge_height_m = 170.0
+east_ridge_height_m = 110.0
+floor_half_width_m = 180.0
+river_meander_m = 120.0
+observer_spawn = Vector2(-620, 0)
+observer_facing_deg = 90.0
