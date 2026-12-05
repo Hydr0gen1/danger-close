@@ -79,8 +79,8 @@ static func _request_block(e: Dictionary) -> PackedStringArray:
 	if r.get("waved_off", false):
 		out.append("  Result:     waved off, no drop")
 	elif r.has("cells_ahead"):
-		out.append("  Result:     drop at %s landed %d m from where the pilot aimed. Cells wetted: %d ahead of the fire, %d burning, %d already burned." % [
-			ShiftSim.format_time(r.time_s), int(r.miss_m), r.cells_ahead, r.cells_burning, r.cells_burned])
+		out.append("  Result:     drop at %s landed %d m from where the pilot aimed. Cells wetted: %d ahead of the fire, %d burning, %d already burned, %d far from any flame." % [
+			ShiftSim.format_time(r.time_s), int(r.miss_m), r.cells_ahead, r.cells_burning, r.cells_burned, r.get("cells_away", 0)])
 		if r.cells_ahead + r.cells_burning == 0:
 			out.append("              The drop missed the fire.")
 		elif r.cells_ahead == 0:

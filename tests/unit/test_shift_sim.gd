@@ -55,6 +55,18 @@ func test_request_flies_and_wets_cells() -> void:
 	assert_string_contains(Debrief.build(sim), "people", "Line 4 is checked against the crew")
 
 
+func test_drop_far_from_fire_is_a_miss() -> void:
+	var sim := _sim()
+	# Valid grid on open ground well away from the fire and the crew.
+	var far := Vector2(400, 600)
+	var entry := sim.send_request(["grass", _grid(far), "090 120", "none", "", "water"])
+	assert_true(entry.accepted, entry.refusal)
+	sim.run_for(90.0)
+	assert_eq(entry.result.cells_ahead, 0)
+	assert_gt(entry.result.cells_away, 5)
+	assert_string_contains(Debrief.build(sim), "missed the fire")
+
+
 func test_refusal_is_logged() -> void:
 	var sim := _sim()
 	var entry := sim.send_request(["grass", "garbage", "090 120", "none", "", ""])

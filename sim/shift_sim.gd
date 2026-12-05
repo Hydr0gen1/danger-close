@@ -9,6 +9,9 @@ enum Outcome { RUNNING, CONTAINED, LOST, TIME_UP, ENDED_EARLY }
 const OUTCOME_NAMES := ["running", "contained", "lost", "time up", "ended early"]
 ## Fixed simulation step in seconds (10 Hz).
 const TICK_S := 0.1
+## Unburned cells closer than this to a flame count as "ahead of the
+## fire"; further away the water simply missed.
+const AHEAD_RANGE_M := 100.0
 
 ## A radio message: {time_s, channel, from, key, text}.
 signal radio_message(msg: Dictionary)
@@ -204,16 +207,23 @@ func _on_drop_released(shape: DropShape, index: int) -> void:
 	_active_request.erase(index)
 	var s := aircraft[index]
 	var counts := [0, 0, 0]  # Unburned, burning, burned.
+	var away := 0
 	for i in shape.cells_in(fire):
 		if fire.dryness[i] <= 0.0:
 			continue
-		counts[fire.state[i]] += 1
-		fire.wet(fire.cell_of_index(i), s.def.drop_amount)
+		var cell := fire.cell_of_index(i)
+		if fire.state[i] == FireGrid.State.UNBURNED \
+				and fire.distance_to_fire(fire.cell_centre(cell)) > AHEAD_RANGE_M:
+			away += 1
+		else:
+			counts[fire.state[i]] += 1
+		fire.wet(cell, s.def.drop_amount)
 	var result := {
 		"time_s": time_s,
 		"cells_ahead": counts[FireGrid.State.UNBURNED],
 		"cells_burning": counts[FireGrid.State.BURNING],
 		"cells_burned": counts[FireGrid.State.BURNED],
+		"cells_away": away,
 		"miss_m": 0.0,
 		"crew_hits": [],
 		"crew_near": [],
