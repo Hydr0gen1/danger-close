@@ -1,0 +1,80 @@
+[
+ {
+  "at": 90,
+  "ahead": 40,
+  "across": -60,
+  "lines": [
+   "grass, running",
+   "{aim}",
+   "070 120",
+   "N 150",
+   "",
+   "water, close work"
+  ]
+ },
+ {
+  "at": 245,
+  "ahead": 40,
+  "across": -60,
+  "lines": [
+   "grass, running",
+   "{aim}",
+   "070 120",
+   "N 150",
+   "",
+   "water, close work"
+  ]
+ },
+ {
+  "at": 400,
+  "ahead": 40,
+  "across": -60,
+  "lines": [
+   "grass, running",
+   "{aim}",
+   "070 120",
+   "N 150",
+   "",
+   "water, close work"
+  ]
+ },
+ {
+  "at": 555,
+  "ahead": 40,
+  "across": -60,
+  "lines": [
+   "grass, running",
+   "{aim}",
+   "070 120",
+   "N 150",
+   "",
+   "water, close work"
+  ]
+ },
+ {
+  "at": 710,
+  "ahead": 40,
+  "across": -60,
+  "lines": [
+   "grass, running",
+   "{aim}",
+   "070 120",
+   "N 150",
+   "",
+   "water, close work"
+  ]
+ },
+ {
+  "at": 865,
+  "ahead": 40,
+  "across": -60,
+  "lines": [
+   "grass, running",
+   "{aim}",
+   "070 120",
+   "N 150",
+   "",
+   "water, close work"
+  ]
+ }
+]

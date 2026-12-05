@@ -1,8 +1,14 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://world/valley.gd" id="1_valley"]
 [ext_resource type="Script" path="res://world/terrain.gd" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="3_debug"]
+[ext_resource type="Script" path="res://ui/optic_overlay.gd" id="4_optic"]
+[ext_resource type="Script" path="res://ui/transcript.gd" id="5_transcript"]
+[ext_resource type="Script" path="res://ui/shift_hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://ui/map_board.gd" id="7_map"]
+[ext_resource type="Script" path="res://ui/radio_panel.gd" id="8_radio"]
+[ext_resource type="Script" path="res://ui/debrief_screen.gd" id="9_debrief"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.5, 0.66, 1)
@@ -41,4 +47,39 @@ script = ExtResource("2_terrain")
 
 [node name="Props" type="Node3D" parent="."]
 
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="OpticOverlay" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4_optic")
+
+[node name="Transcript" type="PanelContainer" parent="UI"]
+script = ExtResource("5_transcript")
+
+[node name="ShiftHud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6_hud")
+
+[node name="MapBoard" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("7_map")
+
+[node name="RadioPanel" type="PanelContainer" parent="UI"]
+script = ExtResource("8_radio")
+
+[node name="Debrief" type="PanelContainer" parent="UI"]
+script = ExtResource("9_debrief")
+
 [node name="DebugOverlay" parent="." instance=ExtResource("3_debug")]
+layer = 5
