@@ -29,10 +29,36 @@ one or two headings.
 A line longer than the aircraft can cover (120 m for the scooper) is
 accepted and shortened, and the pilot says so.
 
+## Readback
+
+After a request is accepted the pilot reads back lines 2, 3 and 4 as they
+understood them, and holds until the lookout answers:
+
+- **Readback good** (G): the pilot turns in and flies what they read back.
+- **Wrong line 2, 3 or 4**: the lookout repeats that line as sent and the
+  pilot reads back again. Flagging a line that was right costs a little in
+  the debrief.
+
+The pilot mishears with `readback_error_chance` (25% for the scooper), plus
+`busy_channel_error_bonus` (15%) while another aircraft is working. A
+mishearing is a swapped or wrong figure in the grid (never the leading
+figure), a line flown the opposite way or twice as long, or the crew on the
+wrong side or twice as far away. Confirming a bad readback flies the wrong
+drop, and the debrief names the line.
+
+## Line clear
+
+On the last leg of the approach the pilot calls "on final" and asks for
+line clear. The lookout has until `clearance_commit_s` (3 s) before the drop
+to call **line clear** (C) or **wave off** (X). With no call, the pilot goes
+around and comes back in, which costs about a minute. Clearing a run with a
+crew under the line is a safety failure in the debrief.
+
 ## The run
 
-`Scooper` (`sim/scooper.gd`) is a state machine: holding, inbound,
-dropping, exit, reloading. Inbound flies a straight approach leg on the
+`Scooper` (`sim/scooper.gd`) is a state machine: off station, holding,
+awaiting readback, inbound, dropping, exit, reloading, and leaving once its
+`time_on_station_s` is used up. Inbound flies a straight approach leg on the
 way-in heading, descending to drop height at the line start. The lookout
 can wave off any time before the drop; the aircraft keeps its load and is
 back on station in 30 seconds.
@@ -44,3 +70,17 @@ fire, burning, already burned), how far the strip landed from where the
 pilot aimed, and every crew's distance from it. A crew within 25 m of the
 strip is a close-work incident. The debrief also compares line 4 with where
 the nearest crew really was when the request was sent.
+
+## Grades
+
+Every request that ends in a drop gets four letter grades in the debrief:
+
+| Grade    | A                                   | D                                   |
+|----------|-------------------------------------|-------------------------------------|
+| Accuracy | 8+ cells ahead of the fire, no waste | missed the fire                     |
+| Timing   | readback and clearance within 8 s   | two or more go-arounds              |
+| Readback | no error, or the error caught       | a misheard line confirmed           |
+| Safety   | line 4 true, nobody near the strip  | water on a crew, or cleared over one |
+
+The shift score (0 to 100) is the outcome (contained 40, held 30) plus up to
+60 for the average grade, minus 15 per close-work incident.

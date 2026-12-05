@@ -3,11 +3,17 @@
 Ideas that came up while building a milestone and were left out of it.
 They go here instead of into the current milestone.
 
+## From Milestone 2
+
+- Error rate that rises with pilot fatigue and radio interference; for now
+  it is a flat chance plus a busy-channel bonus.
+- Two radio channels in separate ears, and muting one.
+- Voice clips on the phrase keys.
+- An assist that highlights readback mismatches (training mode).
+- A pause while building a request, as a difficulty setting.
+
 ## From Milestone 1
 
-- Readback errors and "readback good" / flag a line (Milestone 2).
-- "Line clear" call before the drop; for now the drop goes unless you wave
-  off (Milestone 2).
 - Rangefinder blocked by smoke and fog.
 - Fire finder ring on a physical map table; the bearing tape lives in the
   optic for now.

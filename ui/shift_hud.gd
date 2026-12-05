@@ -6,6 +6,7 @@ extends Control
 
 var world: Node
 var _clock: Label
+var _prompt: Label
 var _help: PanelContainer
 var _help_text: Label
 
@@ -23,6 +24,19 @@ func _ready() -> void:
 	_clock.add_theme_color_override("font_outline_color", Color.BLACK)
 	_clock.add_theme_constant_override("outline_size", 6)
 	add_child(_clock)
+
+	# What the radio is waiting on you for: readbacks and clearances.
+	_prompt = Label.new()
+	_prompt.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_prompt.offset_left = -420
+	_prompt.offset_right = 420
+	_prompt.offset_top = 38
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.add_theme_font_size_override("font_size", 18)
+	_prompt.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	_prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	_prompt.add_theme_constant_override("outline_size", 6)
+	add_child(_prompt)
 
 	_help = PanelContainer.new()
 	_help.set_anchors_preset(Control.PRESET_CENTER)
@@ -67,14 +81,16 @@ func _keys_text() -> String:
 		"F, or left click in optics: rangefinder. Gives bearing, range and a grid fix",
 		"R: radio panel, to build and send a drop request",
 		"M: map board",
-		"X: wave off the aircraft during its run",
+		"G: readback good.  2, 3, 4: that line of the readback is wrong",
+		"C: line clear (on final).  X: wave off",
 		"T: time compression 1x, 2x, 4x, 8x.  P: pause",
 		"F10: end the shift now.  Esc: close a panel or free the mouse",
 		"",
 		"How a drop works: line 2 is where the strip starts and line 3 is the bearing and "
 		+ "length it runs. Water stops fire entering cells for a few minutes; on open flame "
 		+ "it does little, so lay it ahead of the head. Keep it off crews, or declare close "
-		+ "work in line 6.",
+		+ "work in line 6. The pilot reads back lines 2 to 4 and flies what they read "
+		+ "back, so listen for mistakes. On final they need \"line clear\" or they go around.",
 	])
 
 
@@ -86,3 +102,11 @@ func _process(_delta: float) -> void:
 	var speed := "PAUSED" if world.paused else "x%d" % int(world.time_scale)
 	_clock.text = "Shift %s   left %s   %s   F1 help" % [
 		ShiftSim.format_time(sim.time_s), ShiftSim.format_time(left), speed]
+	var asks := PackedStringArray()
+	for s in sim.aircraft:
+		if s.state == Scooper.State.READBACK:
+			asks.append("%s waiting on readback:  G good,  2 / 3 / 4 wrong line" % s.callsign())
+		elif s.state == Scooper.State.INBOUND and s.on_final and not s.cleared:
+			var left_s := maxf(0.0, s.seconds_to_drop() - s.def.clearance_commit_s)
+			asks.append("%s on final, %d s to clear:  C line clear,  X wave off" % [s.callsign(), int(ceil(left_s))])
+	_prompt.text = "\n".join(asks)

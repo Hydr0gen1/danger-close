@@ -61,6 +61,9 @@ func _ready() -> void:
 		var cv := CrewView.new()
 		add_child(cv)
 		cv.setup(c, heightfield)
+	var radio_audio := RadioAudio.new()
+	radio_audio.name = "RadioAudio"
+	add_child(radio_audio)
 
 	optic_overlay.setup(observer)
 	hud.world = self
@@ -111,6 +114,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_sync_mouse()
 	elif event.is_action_pressed("wave_off"):
 		sim.wave_off()
+	elif event.is_action_pressed("readback_good"):
+		sim.readback_good()
+	elif event.is_action_pressed("line_clear"):
+		sim.line_clear()
+	elif event.is_action_pressed("flag_line_2"):
+		sim.correct_line(2)
+	elif event.is_action_pressed("flag_line_3"):
+		sim.correct_line(3)
+	elif event.is_action_pressed("flag_line_4"):
+		sim.correct_line(4)
 	elif event.is_action_pressed("time_scale"):
 		_scale_index = (_scale_index + 1) % TIME_SCALES.size()
 		time_scale = TIME_SCALES[_scale_index]

@@ -178,8 +178,8 @@ static func compass_point(bearing: float) -> String:
 func as_transcript() -> String:
 	var out := PackedStringArray()
 	for i in LINE_COUNT:
-		out.append("%d. %s" % [i + 1, lines[i].strip_edges() if lines[i].strip_edges() != "" else "(blank)"])
-	return "\n".join(out)
+		out.append("%d) %s" % [i + 1, lines[i].strip_edges() if lines[i].strip_edges() != "" else "-"])
+	return "   ".join(out)
 
 
 ## The pilot's readback of lines 2, 3 and 4, as understood.
