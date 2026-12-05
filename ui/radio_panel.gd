@@ -29,6 +29,8 @@ var _edits: Array[LineEdit] = []
 var _fixes: ItemList
 var _status: Label
 var _hint: Label
+var _aircraft: OptionButton
+var _call_row: HFlowContainer
 
 
 func _ready() -> void:
@@ -53,8 +55,18 @@ func _ready() -> void:
 	title.text = "RADIO  ·  DROP REQUEST"
 	title.add_theme_font_size_override("font_size", 20)
 	box.add_child(title)
+	var to_row := HBoxContainer.new()
+	box.add_child(to_row)
+	var to_label := Label.new()
+	to_label.text = "To:"
+	to_row.add_child(to_label)
+	_aircraft = OptionButton.new()
+	_aircraft.focus_mode = Control.FOCUS_NONE
+	_aircraft.custom_minimum_size = Vector2(160, 0)
+	to_row.add_child(_aircraft)
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0))
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status)
 
 	var fixes_label := Label.new()
@@ -102,19 +114,35 @@ func _ready() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	box.add_child(buttons)
-	for spec in [["Send", _send], ["Clear", _clear], ["Wave off (X)", _wave_off], ["Close (Esc)", close]]:
+	for spec in [["Send", _send], ["Clear", _clear], ["Close (Esc)", close]]:
 		var b := Button.new()
 		b.text = spec[0]
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(spec[1])
 		buttons.add_child(b)
 
+	var calls_label := Label.new()
+	calls_label.text = "Calls to the selected aircraft (keys work with the panel closed too)"
+	box.add_child(calls_label)
+	_call_row = HFlowContainer.new()
+	_call_row.add_theme_constant_override("separation", 6)
+	box.add_child(_call_row)
+	for spec in [["Readback good (G)", _readback_good], ["Wrong line 2", _flag.bind(2)],
+			["Wrong 3", _flag.bind(3)], ["Wrong 4", _flag.bind(4)],
+			["Line clear (C)", _line_clear], ["Wave off (X)", _wave_off]]:
+		var b := Button.new()
+		b.text = spec[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(spec[1])
+		_call_row.add_child(b)
+
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_color_override("font_color", Color(0.75, 0.75, 0.7))
 	_hint.text = "Tab or Enter moves to the next line. Enter on line 6 sends. " \
 		+ "Line 2 is where the drop starts; the strip runs from there along line 3. " \
-		+ "Put it ahead of the fire's head, across the way it is running."
+		+ "Put it ahead of the fire's head, across the way it is running. " \
+		+ "Listen to the readback: the pilot flies what they read back, not what you sent."
 	box.add_child(_hint)
 
 	Notebook.fix_added.connect(func(_f): _refresh_fixes())
@@ -124,6 +152,7 @@ func _ready() -> void:
 func open() -> void:
 	visible = true
 	_refresh_fixes()
+	_refresh_aircraft(true)
 	var target := _edits[1] if _edits[1].text == "" else _edits[0]
 	target.grab_focus()
 	if target.has_method("edit"):
@@ -142,11 +171,43 @@ func close() -> void:
 func _process(_delta: float) -> void:
 	if not visible or world == null or world.sim == null:
 		return
-	var s: Scooper = world.sim.aircraft[0]
-	var load_state := "loaded" if s.loaded else "empty"
-	_status.text = "%s: %s, %s" % [s.callsign(), s.state_name(), load_state]
-	if not s.is_ready():
-		_status.text += ", ready in about %d s" % int(ceil(s.ready_in_s()))
+	_refresh_aircraft(false)
+	var parts := PackedStringArray()
+	for s in world.sim.aircraft:
+		if not s.is_present():
+			continue
+		var text := "%s: %s, %s" % [s.callsign(), s.state_name(), "loaded" if s.loaded else "empty"]
+		if s.state in [Scooper.State.RELOADING, Scooper.State.RECOVERING]:
+			text += ", ready in %d s" % int(ceil(s.ready_in_s()))
+		parts.append(text)
+	_status.text = "   ".join(parts) if not parts.is_empty() else "No aircraft on station yet."
+
+
+## Keeps the aircraft list in step with who is on station. With
+## [param pick_ready], selects the first aircraft that is ready.
+func _refresh_aircraft(pick_ready: bool) -> void:
+	var present: Array[int] = []
+	for i in world.sim.aircraft.size():
+		if world.sim.aircraft[i].is_present():
+			present.append(i)
+	var current := _selected_aircraft()
+	if _aircraft.item_count != present.size():
+		_aircraft.clear()
+		for i in present:
+			_aircraft.add_item(world.sim.aircraft[i].callsign(), i)
+		if current >= 0 and present.has(current):
+			_aircraft.select(present.find(current))
+	if pick_ready:
+		for k in present.size():
+			if world.sim.aircraft[present[k]].is_ready():
+				_aircraft.select(k)
+				break
+
+
+func _selected_aircraft() -> int:
+	if _aircraft.item_count == 0 or _aircraft.selected < 0:
+		return -1
+	return _aircraft.get_item_id(_aircraft.selected)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -250,9 +311,11 @@ func _lines() -> Array:
 
 
 func _send() -> void:
-	if world == null:
+	var i := _selected_aircraft()
+	if world == null or i < 0:
+		_flash("No aircraft on station to send to.")
 		return
-	world.sim.send_request(_lines())
+	world.sim.send_request(_lines(), i)
 
 
 func _clear() -> void:
@@ -262,7 +325,22 @@ func _clear() -> void:
 
 func _wave_off() -> void:
 	if world != null:
-		world.sim.wave_off()
+		world.sim.wave_off(_selected_aircraft())
+
+
+func _readback_good() -> void:
+	if world != null:
+		world.sim.readback_good(_selected_aircraft())
+
+
+func _flag(line: int) -> void:
+	if world != null:
+		world.sim.correct_line(line, _selected_aircraft())
+
+
+func _line_clear() -> void:
+	if world != null:
+		world.sim.line_clear(_selected_aircraft())
 
 
 func _flash(text: String) -> void:

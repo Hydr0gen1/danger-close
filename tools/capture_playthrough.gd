@@ -30,7 +30,9 @@ func _process(_delta: float) -> void:
 		return
 	match step:
 		0:
-			wait = 20
+			# Wait for the first aircraft to check in.
+			if not world.sim.aircraft[0].is_present():
+				return
 		1:
 			_shot("01_ridge_naked_eye")
 		2:
@@ -75,10 +77,26 @@ func _process(_delta: float) -> void:
 			world.radio_panel.close()
 			world.map_board.visible = false
 			world._sync_mouse()
+			wait = 4
+		9:
+			_shot("04b_readback_prompt")
+			var e: Dictionary = world.sim.active_request(0)
+			if e.is_empty():
+				push_error("Request was not accepted")
+				get_tree().quit(1)
+				return
+			if e.readback_error_line != 0:
+				world.sim.correct_line(e.readback_error_line, 0)
+			world.sim.readback_good(0)
 			world.time_scale = 8.0
 			wait = 2
-		9:
+		10:
 			var s: Scooper = world.sim.aircraft[0]
+			if s.on_final and not s.cleared:
+				world.time_scale = 1.0
+				_shot("04c_final_prompt")
+				world.sim.line_clear(0)
+				world.time_scale = 8.0
 			if s.state == Scooper.State.DROPPING:
 				world.time_scale = 1.0
 				_aim_at(Vector2(s.position.x, s.position.z), s.position.y)
@@ -86,33 +104,33 @@ func _process(_delta: float) -> void:
 				wait = 4
 			else:
 				return
-		10:
+		11:
 			_shot("05_drop_binoculars")
 			world.time_scale = 8.0
 			wait = 60
-		11:
+		12:
 			world.time_scale = 1.0
 			_aim_at(world.sim.fire.head_position())
 			_optic(true, 1)
 			wait = 6
-		12:
+		13:
 			_shot("06_after_drop_scope")
 			_optic(false, 0)
 			world.debug_overlay.visible = true
 			world.map_board.toggle()
 			world._sync_mouse()
 			wait = 4
-		13:
+		14:
 			_shot("07_map_debug_truth")
 			world.map_board.visible = false
 			world._sync_mouse()
 			world.debug_overlay.visible = false
 			world.sim.end_early()
 			wait = 4
-		14:
+		15:
 			world._ended_timer = 0.01
 			wait = 6
-		15:
+		16:
 			_shot("08_debrief")
 			get_tree().quit()
 	step += 1

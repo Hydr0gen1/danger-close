@@ -25,6 +25,9 @@ func setup(s: Scooper) -> void:
 func _process(delta: float) -> void:
 	if scooper == null:
 		return
+	visible = scooper.is_present()
+	if not visible:
+		return
 	var target := scooper.position
 	if global_position.distance_to(target) > 200.0:
 		global_position = target

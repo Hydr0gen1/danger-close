@@ -272,6 +272,20 @@ func distance_to_fire(p: Vector2) -> float:
 	return best
 
 
+## World (x, z) of the burning cell centre nearest to [param p], or
+## Vector2.INF when nothing is burning.
+func nearest_burning(p: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var best_d := INF
+	for i in _burning:
+		var c := cell_centre(cell_of_index(i))
+		var d := p.distance_squared_to(c)
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
+
+
 ## True if any burning cell centre lies within [param radius] of [param p].
 func fire_within(p: Vector2, radius: float) -> bool:
 	return distance_to_fire(p) <= radius

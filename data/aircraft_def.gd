@@ -41,6 +41,19 @@ extends Resource
 ## Extra placement error per metre per second of crosswind.
 @export var crosswind_error_per_ms := 1.2
 
+@export_group("Radio")
+## Chance that the pilot's readback of lines 2 to 4 contains an error.
+@export_range(0.0, 1.0) var readback_error_chance := 0.25
+## Extra chance when another aircraft is on a run and the channel is busy.
+@export_range(0.0, 1.0) var busy_channel_error_bonus := 0.15
+## Seconds the pilot waits for "readback good" before asking again.
+@export var readback_prompt_s := 20.0
+## On final, the pilot needs "line clear" before this many seconds from
+## the drop, or goes around.
+@export var clearance_commit_s := 3.0
+## Seconds on station after checking in; 0 means for the whole shift.
+@export var time_on_station_s := 0.0
+
 @export_group("Reload")
 ## Time from the end of the exit leg to being back on station, loaded.
 @export var reload_time_s := 60.0
