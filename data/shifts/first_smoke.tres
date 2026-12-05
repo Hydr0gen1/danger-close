@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ShiftDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://data/shift_def.gd" id="1_shift"]
+[ext_resource type="Resource" path="res://data/maps/valley_greybox.tres" id="2_map"]
+[ext_resource type="Resource" path="res://data/fuels/dry_grass.tres" id="3_fuel"]
+[ext_resource type="Resource" path="res://data/aircraft/scooper.tres" id="4_scooper"]
+[ext_resource type="Script" path="res://data/crew_def.gd" id="5_crew"]
+
+[sub_resource type="Resource" id="crew_engine3"]
+script = ExtResource("5_crew")
+callsign = "Engine 3"
+position = Vector2(110, -110)
+first_report_s = 4.0
+smoke_report = "Smoke south-south-east of us, maybe 300 metres, grass, running north"
+
+[resource]
+script = ExtResource("1_shift")
+id = "first_smoke"
+display_name = "First Smoke"
+briefing = "Grass fire on the valley floor south of town. Wind from the south. Keep it out of town."
+map = ExtResource("2_map")
+fuel = ExtResource("3_fuel")
+ignition = Vector2(200, 100)
+preburn_s = 150.0
+rng_seed = 7
+wind_from_deg = 160.0
+wind_speed_ms = 8.0
+protect_name = "the town"
+protect_centre = Vector2(58, -250)
+protect_radius_m = 120.0
+duration_s = 720.0
+crews = Array[ExtResource("5_crew")]([SubResource("crew_engine3")])
+aircraft = Array[ExtResource("4_scooper")]([ExtResource("4_scooper")])
+aircraft_check_in_s = 10.0

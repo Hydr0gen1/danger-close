@@ -1,13 +1,17 @@
 class_name Terrain
 extends StaticBody3D
 ## Grey-box terrain: a flat-shaded mesh and a collider, both built from a
-## sim Heightfield so what you see always matches what the sim knows.
+## sim Heightfield so what you see always matches what the sim knows. The
+## fire grid is painted on through a shader (terrain.gdshader).
 
 const FLOOR_COLOUR := Color(0.42, 0.44, 0.40)
 const RIDGE_COLOUR := Color(0.66, 0.66, 0.62)
 const RIVER_COLOUR := Color(0.30, 0.36, 0.42)
 
+const TERRAIN_SHADER := preload("res://world/terrain.gdshader")
+
 var heightfield: Heightfield
+var material: ShaderMaterial
 
 
 func build(hf: Heightfield, def: MapDef) -> void:
@@ -39,16 +43,20 @@ func _build_mesh(hf: Heightfield, def: MapDef) -> MeshInstance3D:
 				st.add_vertex(v)
 	st.generate_normals()
 
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
+	material = ShaderMaterial.new()
+	material.shader = TERRAIN_SHADER
+	material.set_shader_parameter("map_size", hf.size_m)
 
 	var instance := MeshInstance3D.new()
 	instance.name = "TerrainMesh"
 	instance.mesh = st.commit()
 	instance.material_override = material
 	return instance
+
+
+## Paints the fire grid over the terrain. See FireView.
+func set_fire_texture(tex: Texture2D) -> void:
+	material.set_shader_parameter("fire_tex", tex)
 
 
 func _colour_at(v: Vector3, low: float, high: float, def: MapDef) -> Color:

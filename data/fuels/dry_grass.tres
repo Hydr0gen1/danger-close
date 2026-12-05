@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FuelDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/fuel_def.gd" id="1_fuel"]
+
+[resource]
+script = ExtResource("1_fuel")
+id = "dry_grass"
+display_name = "Dry grass and brush"
+base_spread_ms = 0.12
+wind_coeff = 0.12
+slope_coeff = 3.0
+dryness = 0.9
+dryness_jitter = 0.15
+burn_time_s = 110.0
+water_dry_rate = 0.004166667
+wet_source_factor = 0.45

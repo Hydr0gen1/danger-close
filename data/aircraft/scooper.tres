@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/aircraft_def.gd" id="1_aircraft"]
+
+[resource]
+script = ExtResource("1_aircraft")
+id = "scooper"
+display_name = "Scooper plane"
+callsign = "Scooper 41"
+load_name = "water"
+speed_ms = 60.0
+cruise_agl_m = 140.0
+drop_agl_m = 35.0
+approach_leg_m = 900.0
+exit_leg_m = 900.0
+max_turn_onto_line_deg = 90.0
+holding_point = Vector2(0, -1500)
+holding_radius_m = 250.0
+holding_agl_m = 300.0
+max_line_length_m = 120.0
+drop_width_m = 40.0
+drop_amount = 2.0
+base_error_m = 8.0
+crosswind_error_per_ms = 1.2
+reload_time_s = 60.0
+wave_off_recovery_s = 30.0
+close_work_distance_m = 100.0
+danger_margin_m = 25.0

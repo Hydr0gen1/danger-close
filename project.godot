@@ -11,10 +11,16 @@ config_version=5
 [application]
 
 config/name="Danger Close"
-config/description="A forward air controller sim. Your only weapons are optics, a map and a radio."
+config/description="A wildfire lookout game. Your only tools are optics, a map and a radio."
 run/main_scene="res://world/valley.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Controls="*res://ui/controls.gd"
+Radio="*res://radio/radio.gd"
+Notebook="*res://player/notebook.gd"
 
 [display]
 
